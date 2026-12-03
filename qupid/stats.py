@@ -259,7 +259,6 @@ def _smd(g1: pd.Series, g2: pd.Series) -> float:
 
 
 def _bh_fdr(p_values: np.ndarray) -> np.ndarray:
-    """Benjamini-Hochberg FDR correction."""
     p = np.asarray(p_values, dtype=float)
     n = len(p)
     order = np.argsort(p, kind="stable")
