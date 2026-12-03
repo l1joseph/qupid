@@ -1,5 +1,5 @@
-[![Main CI](https://github.com/gibsramen/qupid/actions/workflows/main.yml/badge.svg)](https://github.com/gibsramen/qupid/actions)
-[![QIIME 2 CI](https://github.com/gibsramen/qupid/actions/workflows/q2.yml/badge.svg)](https://github.com/gibsramen/qupid/actions/workflows/q2.yml)
+[![Main CI](https://github.com/l1joseph/qupid/actions/workflows/main.yml/badge.svg)](https://github.com/l1joseph/qupid/actions)
+[![QIIME 2 CI](https://github.com/l1joseph/qupid/actions/workflows/q2.yml/badge.svg)](https://github.com/l1joseph/qupid/actions/workflows/q2.yml)
 [![PyPI](https://img.shields.io/pypi/v/qupid.svg)](https://pypi.org/project/qupid)
 
 # Qupid
@@ -18,10 +18,10 @@ pip install qupid
 
 ## Development
 
-Clone the repository and install in editable mode with dev dependencies (requires Python ≥ 3.9):
+Clone the repository and install in editable mode with dev dependencies (requires Python ≥ 3.10):
 
 ```bash
-git clone https://github.com/gibsramen/qupid.git
+git clone https://github.com/l1joseph/qupid.git
 cd qupid
 pip install -e .[dev]
 ```
@@ -257,7 +257,7 @@ import seaborn as sns
 sns.histplot(test_results["p-value"])
 ```
 
-![p-value Histogram](https://raw.githubusercontent.com/gibsramen/qupid/main/imgs/asd_match_pvals.png)
+![p-value Histogram](https://raw.githubusercontent.com/l1joseph/qupid/main/imgs/asd_match_pvals.png)
 
 We see that most of the p-values are near zero which makes sense because we simulated our data with a difference between ASD and non-ASD samples.
 
@@ -283,23 +283,6 @@ Supported `test` values:
 | `"mw"` / `"mann-whitney"` | Mann-Whitney U |
 | `"paired-t"` / `"ttest-rel"` | Paired t-test |
 | `"wilcoxon"` / `"wilcoxon-sr"` | Wilcoxon signed-rank |
-
-#### Multiple-testing correction
-
-When scanning many metadata columns at once, p-values should be corrected for multiple comparisons.
-Pass `correct=True` to append a Benjamini-Hochberg FDR `q_value` column to the results.
-
-```python
-corrected_results = bulk_univariate_test(
-    casematches=results,
-    values=sample_values,
-    test="t",
-    correct=True
-)
-# corrected_results now has a "q_value" column in addition to "p-value"
-```
-
-The same `correct=True` flag is available on `bulk_permanova`.
 
 ### Assessing covariate balance
 

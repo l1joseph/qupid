@@ -30,7 +30,7 @@ from ._pipelines import shuffle
 plugin = Plugin(
     name="qupid",
     version=__version__,
-    website="https://github.com/gibsramen/qupid",
+    website="https://github.com/l1joseph/qupid",
     short_description="Plugin for case-control matching",
     description=(
         "Match cases to controls based on metadata criteria for " "microbiome data."
@@ -153,17 +153,15 @@ plugin.visualizers.register_function(
         "case_match_collection": "Iterations of one-to-one matchings.",
         "distance_matrix": "Distance matrix with all cases and controls.",
     },
-    parameters={"permutations": Int, "n_jobs": Int, "correct": Bool},
+    parameters={"permutations": Int, "n_jobs": Int},
     parameter_descriptions={
         "permutations": "Number of PERMANOVA permutations.",
         "n_jobs": DESC.JOBS,
-        "correct": DESC.CORRECT,
     },
     name="Run PERMANOVA on all one-to-one matches.",
     description=(
         "Plot the distribution of p-values from PERMANOVA on all one-to-one "
-        "matches (case vs. control).  Pass correct=True to append a "
-        "Benjamini-Hochberg q_value column to the downloadable TSV."
+        "matches (case vs. control)."
     ),
 )
 
@@ -179,21 +177,18 @@ plugin.visualizers.register_function(
         "data": MetadataColumn[Numeric],
         "test": _TEST_ALIASES,
         "n_jobs": Int,
-        "correct": Bool,
     },
     parameter_descriptions={
         "data": "Numeric data to assess matches.",
         "test": DESC.TEST,
         "n_jobs": DESC.JOBS,
-        "correct": DESC.CORRECT,
     },
     name="Run a univariate test on all one-to-one matches.",
     description=(
         "Plot the distribution of p-values from a univariate test on all "
         "one-to-one matches (case vs. control).  Supports independent tests "
         "(t, Mann-Whitney) and paired tests (paired-t, Wilcoxon signed-rank) "
-        "that exploit the matched-pair structure.  Pass correct=True to append "
-        "a Benjamini-Hochberg q_value column to the downloadable TSV."
+        "that exploit the matched-pair structure."
     ),
 )
 

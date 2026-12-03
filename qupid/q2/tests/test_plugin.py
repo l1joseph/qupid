@@ -1,10 +1,5 @@
 from importlib.resources import files as _pkg_files
 
-
-def resource_filename(pkg, path):
-    return str(_pkg_files(pkg).joinpath(path))
-
-
 import numpy as np
 import pandas as pd
 import pytest
@@ -13,6 +8,11 @@ from qiime2.plugins import qupid
 from skbio import DistanceMatrix
 
 from qupid.q2._methods import match_one_to_many as raw_match_one_to_many
+
+
+def resource_filename(pkg, path):
+    return str(_pkg_files(pkg).joinpath(path))
+
 
 CASE_ID = "Diagnosed by a medical professional (doctor, physician assistant)"
 
@@ -107,29 +107,12 @@ def test_assessment_multivariate(collection, distance_matrix):
     )
 
 
-def test_assessment_multivariate_correct(collection, distance_matrix):
-    qupid.visualizers.assess_matches_multivariate(
-        case_match_collection=collection,
-        distance_matrix=distance_matrix,
-        permutations=99,
-        correct=True,
-    )
-
-
 @pytest.mark.parametrize("test", ["t", "mw", "paired-t", "wilcoxon"])
 def test_assessment_univariate(collection, univariate, test):
     qupid.visualizers.assess_matches_univariate(
         case_match_collection=collection,
         data=univariate.get_column("faith_pd"),
         test=test,
-    )
-
-
-def test_assessment_univariate_correct(collection, univariate):
-    qupid.visualizers.assess_matches_univariate(
-        case_match_collection=collection,
-        data=univariate.get_column("faith_pd"),
-        correct=True,
     )
 
 

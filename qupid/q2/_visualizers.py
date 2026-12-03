@@ -40,7 +40,6 @@ def assess_matches_multivariate(
     distance_matrix: DistanceMatrix,
     permutations: int = 999,
     n_jobs: int = -1,
-    correct: bool = False,
 ) -> None:
     fig_loc = os.path.join(output_dir, "permanova_pvalues.svg")
     fig_loc2 = os.path.join(output_dir, "permanova_pvalues.pdf")
@@ -52,7 +51,6 @@ def assess_matches_multivariate(
         distance_matrix,
         permutations,
         n_jobs,
-        correct=correct,
     )
 
     results_loc = os.path.join(output_dir, "permanova_results.tsv")
@@ -82,7 +80,6 @@ def assess_matches_univariate(
     data: pd.Series,
     test: str = "t",
     n_jobs: int = -1,
-    correct: bool = False,
 ) -> None:
     fig_loc = os.path.join(output_dir, "univariate_pvalues.svg")
     fig_loc2 = os.path.join(output_dir, "univariate_pvalues.pdf")
@@ -92,7 +89,6 @@ def assess_matches_univariate(
         data.to_dataframe().squeeze(),  # hack to deal with Q2 Metadata
         test,
         n_jobs,
-        correct=correct,
     )
 
     results_loc = os.path.join(output_dir, "univariate_results.tsv")

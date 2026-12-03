@@ -45,7 +45,7 @@ class MissingCategoriesError(Exception):
 
 
 class NoMoreControlsError(Exception):
-    def __init__(self, remaining: Collection = None):
+    def __init__(self, remaining: Collection | None = None):
         self.remaining = remaining
         self.message = "Prematurely exhausted all matching controls."
         if remaining is not None:

@@ -10,7 +10,7 @@ def match_one_to_many(
     case_control_column: str,
     categories: list,
     case_identifier: str,
-    tolerances: list = None,
+    tolerances: list | None = None,
     on_failure: str = "raise",
 ) -> CaseMatchOneToMany:
     sample_metadata = sample_metadata.to_dataframe()
@@ -58,7 +58,7 @@ def match_one_to_one(
     case_match_one_to_many: CaseMatchOneToMany,
     iterations: int = 10,
     strict: bool = True,
-    seed: int = None,
+    seed: int | None = None,
     n_jobs: int = 1,
 ) -> pd.DataFrame:
     res = case_match_one_to_many.create_matched_pairs(

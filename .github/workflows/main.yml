@@ -20,7 +20,7 @@ jobs:
 
     strategy:
       matrix:
-        python-version: ["3.9", "3.10", "3.11", "3.12"]
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
 
     steps:
       - uses: actions/checkout@v4
@@ -45,6 +45,10 @@ jobs:
       - name: Check style
         shell: bash -l {0}
         run: make standalone_stylecheck
+
+      - name: Type check
+        shell: bash -l {0}
+        run: make typecheck
 
       - name: Run tests
         shell: bash -l {0}

@@ -22,7 +22,7 @@ class _BaseCaseMatch(ABC):
     def __init__(
         self,
         case_control_map: dict[str, set],
-        metadata: pd.Series | pd.DataFrame = None,
+        metadata: pd.Series | pd.DataFrame | None = None,
     ):
         """Base class storing case-control data & metadata.
 
@@ -79,7 +79,9 @@ class _BaseCaseMatch(ABC):
     def __getitem__(self, case_name: str) -> set:
         return self.case_control_map[case_name]
 
-    def __eq__(self, other: "_BaseCaseMatch") -> bool:
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, _BaseCaseMatch):
+            return NotImplemented
         return self.case_control_map == other.case_control_map
 
 
@@ -87,7 +89,7 @@ class CaseMatchOneToMany(_BaseCaseMatch):
     def __init__(
         self,
         case_control_map: dict[str, set],
-        metadata: pd.Series | pd.DataFrame = None,
+        metadata: pd.Series | pd.DataFrame | None = None,
     ):
         """Case match object for mapping one case to multiple controls.
 
@@ -108,9 +110,9 @@ class CaseMatchOneToMany(_BaseCaseMatch):
         self,
         iterations: int = 10,
         strict: bool = True,
-        seed: int = None,
+        seed: int | None = None,
         n_jobs: int = 1,
-        parallel_args: dict = None,
+        parallel_args: dict | None = None,
     ) -> "CaseMatchCollection":
         """Create multiple matched pairs of cases to controls.
 
@@ -208,9 +210,9 @@ class CaseMatchOneToMany(_BaseCaseMatch):
         n_controls: int,
         iterations: int = 10,
         strict: bool = True,
-        seed: int = None,
+        seed: int | None = None,
         n_jobs: int = 1,
-        parallel_args: dict = None,
+        parallel_args: dict | None = None,
     ) -> list["CaseMatchOneToMany"]:
         """Create multiple k:1 matched groups (one case → N distinct controls).
 
@@ -297,7 +299,7 @@ class CaseMatchOneToOne(_BaseCaseMatch):
     def __init__(
         self,
         case_control_map: dict[str, set],
-        metadata: pd.Series | pd.DataFrame = None,
+        metadata: pd.Series | pd.DataFrame | None = None,
     ):
         """Case match object for mapping one case to one control.
 

@@ -6,9 +6,7 @@ from typing import Sequence, TypeVar
 import numpy as np
 import pandas as pd
 from pandas.api.types import is_numeric_dtype, is_string_dtype, is_bool_dtype
-from skbio import DistanceMatrix
 
-from qupid import _exceptions as exc
 
 DiscreteValue = TypeVar("DiscreteValue", str, bool)
 ContinuousValue = TypeVar("ContinuousValue", float, int)
@@ -47,14 +45,6 @@ def _load(path: str) -> dict[str, set]:
 
 def _check_one_to_one(case_control_map: dict) -> bool:
     return all(len(ctrls) == 1 for ctrls in case_control_map.values())
-
-
-def _validate_distance_matrix(cases: set, controls: set, dm: DistanceMatrix) -> None:
-    cc_samples = cases.union(controls)
-    dm_samples = set(dm.ids)
-    missing_samples = cc_samples.difference(dm_samples)
-    if missing_samples:
-        raise exc.MissingSamplesInDistanceMatrixError(missing_samples)
 
 
 def _infer_column_type(focus: pd.Series, background: pd.Series) -> str:

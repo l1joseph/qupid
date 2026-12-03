@@ -28,7 +28,6 @@ TEST = (
     "'mw' / 'mann-whitney'.  Paired: 'paired-t' / 'ttest-rel', "
     "'wilcoxon' / 'wilcoxon-sr'."
 )
-CORRECT = "If set, append a Benjamini-Hochberg FDR 'q_value' column to the results."
 PERMUTATIONS = "Number of PERMANOVA permutations."
 CATEGORIES = "Metadata column(s) to include in the covariate-balance report."
 
