@@ -209,7 +209,9 @@ def compute_covariate_balance(
             warn(f"Category {cat!r} not found in both focus and background; skipping.")
             continue
         col_focus = focus[cat]
-        if not _is_numeric_or_bool(col_focus):
+        if not (
+            _is_numeric_or_bool(col_focus) and _is_numeric_or_bool(background[cat])
+        ):
             warn(
                 f"Category {cat!r} is not numeric or boolean; skipping SMD computation."
             )

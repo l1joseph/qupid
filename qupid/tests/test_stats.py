@@ -147,6 +147,17 @@ def test_smd_skips_nonnumeric():
     assert len(result) == 0
 
 
+def test_smd_skips_nonnumeric_background():
+    focus = pd.DataFrame({"age": [10.0, 20.0, 30.0]}, index=["c0", "c1", "c2"])
+    background = pd.DataFrame(
+        {"age": ["10", "unknown", "30"]}, index=["b0", "b1", "b2"]
+    )
+    casematch = mm.CaseMatchOneToOne({"c0": {"b0"}, "c1": {"b1"}, "c2": {"b2"}})
+    with pytest.warns(UserWarning, match="not numeric or boolean"):
+        result = stats.compute_covariate_balance(focus, background, casematch, ["age"])
+    assert len(result) == 0
+
+
 def test_smd_single_pair_warns_and_returns_nan():
     focus = pd.DataFrame({"age": [10.0, 20.0]}, index=["c0", "c1"])
     background = pd.DataFrame({"age": [10.0, 30.0]}, index=["b0", "b1"])
