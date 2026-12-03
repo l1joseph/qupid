@@ -412,7 +412,11 @@ class CaseMatchCollection:
     def load(cls, path) -> CaseMatchCollection:
         """Load from TSV in wide (cases x iterations) or long (match-groups) format."""
         df = pd.read_table(path, sep="\t", index_col=0)
-        if {"case", "control"}.issubset(df.columns):
+        long_cols = {"case", "control"}
+        is_long = long_cols.issubset(df.columns) and (
+            df.index.name == "iteration" or "iteration" in df.columns
+        )
+        if is_long:
             return cls.from_long_format(df)
         return cls.from_dataframe(df)
 

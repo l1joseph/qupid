@@ -11,6 +11,7 @@ from skbio import DistanceMatrix
 from skbio.stats.distance import permanova as _skbio_permanova
 
 from qupid.casematch import CaseMatchCollection, CaseMatchOneToMany, CaseMatchOneToOne
+from qupid._exceptions import MissingSamplesInDistanceMatrixError
 
 _TEST_REGISTRY: dict[str, tuple[Callable, str, str, bool]] = {
     "t": (ss.ttest_ind, "t-test", "t", False),
@@ -253,11 +254,15 @@ def _bh_fdr(p_values: np.ndarray) -> np.ndarray:
     """Benjamini-Hochberg FDR correction."""
     p = np.asarray(p_values, dtype=float)
     n = len(p)
-    order = np.argsort(p)
+    order = np.argsort(p, kind="stable")
     ranks = np.empty(n, dtype=int)
     ranks[order] = np.arange(1, n + 1)
-    q = np.minimum(p * n / ranks, 1.0)
-    q[order] = np.minimum.accumulate(q[order][::-1])[::-1]
+    q = np.full(n, np.nan)
+    valid = ~np.isnan(p)
+    q[valid] = np.minimum(p[valid] * n / ranks[valid], 1.0)
+    # enforce monotonicity only over non-NaN entries
+    valid_order = order[valid[order]]
+    q[valid_order] = np.minimum.accumulate(q[valid_order][::-1])[::-1]
     return q
 
 
@@ -281,6 +286,9 @@ def _single_permanova(
     # Extract submatrix via numpy fancy indexing — skbio's Cython .filter()
     # rejects read-only mmap arrays passed by joblib's loky workers.
     id_to_idx = {sid: i for i, sid in enumerate(distance_matrix.ids)}
+    missing = set(sample_ids) - id_to_idx.keys()
+    if missing:
+        raise MissingSamplesInDistanceMatrixError(missing)
     idx = [id_to_idx[s] for s in sample_ids]
     dm_arr = distance_matrix.data[np.ix_(idx, idx)].copy()
     sub_dm = DistanceMatrix(dm_arr, ids=sample_ids)
@@ -322,5 +330,10 @@ def _single_univariate_test(
     else:
         case_vals = values.loc[list(casematch.cases)].values.ravel()
         ctrl_vals = values.loc[list(casematch.controls)].values.ravel()
-    res = test_fn(case_vals, ctrl_vals)
+    try:
+        res = test_fn(case_vals, ctrl_vals)
+    except ValueError:
+        return pd.Series(
+            [float("nan"), float("nan")], index=["test_statistic", "p-value"]
+        )
     return pd.Series([res.statistic, res.pvalue], index=["test_statistic", "p-value"])
