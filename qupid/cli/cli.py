@@ -223,8 +223,8 @@ def assess_multivariate(matches, distance_matrix, permutations, correct, jobs, o
     required=True,
     type=click.Path(),
     help=(
-        DESC.MATCHES + "  The first iteration column is used as the "
-        "representative matching for post-matching SMD."
+        DESC.MATCHES + "  Post-matching SMD is averaged across all "
+        "iteration columns."
     ),
 )
 @click.option(
@@ -240,15 +240,15 @@ def balance(focus, background, matches, categories, output):
     """Report standardized mean difference (SMD) per covariate pre/post matching."""
     focus_df, background_df = _load_focus_background(focus, background)
     coll = CaseMatchCollection.load(matches)
+    cats = list(categories)
     all_balances = [
-        compute_covariate_balance(focus_df, background_df, cm, list(categories))
-        for cm in coll
+        compute_covariate_balance(focus_df, background_df, cm, cats) for cm in coll
     ]
+    # smd_pre does not depend on the matching; average only smd_post
     res = (
         pd.concat(all_balances)
-        .groupby("covariate")
-        .mean(numeric_only=True)
-        .reset_index()
+        .groupby("covariate", as_index=False)
+        .agg(smd_pre=("smd_pre", "first"), smd_post=("smd_post", "mean"))
     )
     res.to_csv(output, sep="\t", index=False)
     print(f"Balance report written to {output}")
