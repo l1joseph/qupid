@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61", "wheel"]
+requires = ["setuptools>=64"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -51,6 +51,13 @@ version = {attr = "qupid.__version__"}
 
 [tool.setuptools.packages.find]
 where = ["."]
+
+[tool.pytest.ini_options]
+filterwarnings = [
+    # Suppress noisy third-party deprecation warnings unrelated to qupid
+    "ignore::DeprecationWarning:biom",
+    "ignore::DeprecationWarning:skbio",
+]
 
 [tool.ruff]
 line-length = 88
