@@ -148,18 +148,18 @@ def bulk_univariate_test(
     test_lower = test.lower()
     if test_lower not in _TEST_REGISTRY:
         raise ValueError(f"test must be one of {sorted(_TEST_REGISTRY)}, got {test!r}")
-    test_fn, method_str, stat_str, paired = _TEST_REGISTRY[test_lower]
+    entry = _TEST_REGISTRY[test_lower]
 
     if parallel_args is None:
         parallel_args = dict()
 
     results = Parallel(n_jobs=n_jobs, **parallel_args)(
-        delayed(_single_univariate_test)(cm, values, test_fn, paired)
+        delayed(_single_univariate_test)(cm, values, entry.fn, entry.paired)
         for cm in casematches
     )
     results = pd.DataFrame.from_records(results)
-    results["method_name"] = method_str
-    results["test_statistic_name"] = stat_str
+    results["method_name"] = entry.method_name
+    results["test_statistic_name"] = entry.stat_name
     results["sample_size"] = [len(cm.cases) * 2 for cm in casematches]
     results["number_of_groups"] = 2
     results = results.sort_values(by="test_statistic", ascending=False)
