@@ -284,23 +284,6 @@ Supported `test` values:
 | `"paired-t"` / `"ttest-rel"` | Paired t-test |
 | `"wilcoxon"` / `"wilcoxon-sr"` | Wilcoxon signed-rank |
 
-#### Multiple-testing correction
-
-When scanning many metadata columns at once, p-values should be corrected for multiple comparisons.
-Pass `correct=True` to append a Benjamini-Hochberg FDR `q_value` column to the results.
-
-```python
-corrected_results = bulk_univariate_test(
-    casematches=results,
-    values=sample_values,
-    test="t",
-    correct=True
-)
-# corrected_results now has a "q_value" column in addition to "p-value"
-```
-
-The same `correct=True` flag is available on `bulk_permanova`.
-
 ### Assessing covariate balance
 
 A matched design is only as good as the balance it achieves.

@@ -42,7 +42,6 @@ def bulk_permanova(
     permutations: int = 999,
     n_jobs: int = 1,
     parallel_args: dict = None,
-    correct: bool = False,
 ) -> pd.DataFrame:
     """Evaluate PERMANOVA on multiple case-control mappings.
 
@@ -64,10 +63,6 @@ def bulk_permanova(
         https://joblib.readthedocs.io/en/latest/generated/joblib.Parallel.html
     :type parallel_args: dict
 
-    :param correct: If True, append a ``q_value`` column with
-        Benjamini-Hochberg FDR-corrected p-values across iterations,
-        defaults to False
-    :type correct: bool
 
     :returns: PERMANOVA results for all mappings
     :rtype: pd.DataFrame
@@ -91,9 +86,6 @@ def bulk_permanova(
         "number_of_groups",
         "number_of_permutations",
     ]
-    if correct:
-        pnova_results["q_value"] = _bh_fdr(pnova_results["p-value"].values)
-        col_order.append("q_value")
     return pnova_results[col_order]
 
 
@@ -103,7 +95,6 @@ def bulk_univariate_test(
     test: str = "t",
     n_jobs: int = 1,
     parallel_args: dict = None,
-    correct: bool = False,
 ) -> pd.DataFrame:
     """Evaluate univariate test on multiple case-control mappings.
 
@@ -137,10 +128,6 @@ def bulk_univariate_test(
         https://joblib.readthedocs.io/en/latest/generated/joblib.Parallel.html
     :type parallel_args: dict
 
-    :param correct: If True, append a ``q_value`` column with
-        Benjamini-Hochberg FDR-corrected p-values across iterations,
-        defaults to False
-    :type correct: bool
 
     :returns: Test results for all mappings
     :rtype: pd.DataFrame
@@ -171,9 +158,6 @@ def bulk_univariate_test(
         "sample_size",
         "number_of_groups",
     ]
-    if correct:
-        results["q_value"] = _bh_fdr(results["p-value"].values)
-        col_order.append("q_value")
     return results[col_order]
 
 
@@ -256,21 +240,6 @@ def _smd(g1: pd.Series, g2: pd.Series) -> float:
     if pooled_sd == 0:
         return 0.0
     return float((mean1 - mean2) / pooled_sd)
-
-
-def _bh_fdr(p_values: np.ndarray) -> np.ndarray:
-    p = np.asarray(p_values, dtype=float)
-    n = len(p)
-    order = np.argsort(p, kind="stable")
-    ranks = np.empty(n, dtype=int)
-    ranks[order] = np.arange(1, n + 1)
-    q = np.full(n, np.nan)
-    valid = ~np.isnan(p)
-    q[valid] = np.minimum(p[valid] * n / ranks[valid], 1.0)
-    # enforce monotonicity only over non-NaN entries
-    valid_order = order[valid[order]]
-    q[valid_order] = np.minimum.accumulate(q[valid_order][::-1])[::-1]
-    return q
 
 
 def _single_permanova(

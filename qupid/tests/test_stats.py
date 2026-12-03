@@ -179,30 +179,6 @@ def test_smd_post_better_than_pre():
     assert abs(age_row["smd_post"]) < abs(age_row["smd_pre"])
 
 
-def test_correct_adds_q_column(example_collection, example_vals):
-    res_q = stats.bulk_univariate_test(example_collection, example_vals, correct=True)
-    assert "q_value" in res_q.columns
-    res_no_q = stats.bulk_univariate_test(example_collection, example_vals)
-    assert "q_value" not in res_no_q.columns
-
-
-def test_bh_fdr_monotone():
-    p = np.array([0.01, 0.03, 0.05, 0.10, 0.50])
-    q = stats._bh_fdr(p)
-    assert np.all(np.diff(q) >= -1e-12)
-
-
-def test_bh_fdr_caps_at_one():
-    p = np.array([0.5, 0.8, 0.9, 0.95, 1.0])
-    q = stats._bh_fdr(p)
-    assert np.all(q <= 1.0)
-
-
-def test_correct_in_permanova(example_collection, example_dm):
-    res_q = stats.bulk_permanova(example_collection, example_dm, correct=True)
-    assert "q_value" in res_q.columns
-
-
 def test_single_permanova_fields():
     exp_fields = {
         "method name",

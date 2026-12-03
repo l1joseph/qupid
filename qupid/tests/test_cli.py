@@ -132,7 +132,6 @@ def test_assess_univariate():
                 "values.tsv",
                 "--test",
                 "paired-t",
-                "--correct",
                 "-o",
                 "uni_results.tsv",
             ],
@@ -140,7 +139,6 @@ def test_assess_univariate():
 
         assert result.exit_code == 0, result.output
         res = pd.read_table("uni_results.tsv", sep="\t", index_col=0)
-        assert "q_value" in res.columns
         assert "p-value" in res.columns
 
 
@@ -171,7 +169,6 @@ def test_assess_multivariate():
                 "dm.tsv",
                 "-p",
                 99,
-                "--correct",
                 "-o",
                 "mv_results.tsv",
             ],
@@ -179,7 +176,7 @@ def test_assess_multivariate():
 
         assert result.exit_code == 0, result.output
         res = pd.read_table("mv_results.tsv", sep="\t", index_col=0)
-        assert "q_value" in res.columns
+        assert "p-value" in res.columns
 
 
 def test_balance():
