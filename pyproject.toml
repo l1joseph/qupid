@@ -51,10 +51,10 @@ version = {attr = "qupid.__version__"}
 
 [tool.setuptools.packages.find]
 where = ["."]
+include = ["qupid*"]
 
 [tool.pytest.ini_options]
 filterwarnings = [
-    # Suppress noisy third-party deprecation warnings unrelated to qupid
     "ignore::DeprecationWarning:biom",
     "ignore::DeprecationWarning:skbio",
 ]

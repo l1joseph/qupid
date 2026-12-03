@@ -217,7 +217,6 @@ def test_balance_empty_collection():
     focus, background = _load_split()
 
     _write_split(focus, background)
-    # Write a valid-schema but zero-row match TSV (header only)
     with open("empty_match.tsv", "w") as f:
         f.write("case_id\n")
 

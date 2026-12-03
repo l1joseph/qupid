@@ -63,7 +63,6 @@ def bulk_permanova(
         https://joblib.readthedocs.io/en/latest/generated/joblib.Parallel.html
     :type parallel_args: dict
 
-
     :returns: PERMANOVA results for all mappings
     :rtype: pd.DataFrame
     """
@@ -127,7 +126,6 @@ def bulk_univariate_test(
         joblib.Parallel. See the documentation for this class at
         https://joblib.readthedocs.io/en/latest/generated/joblib.Parallel.html
     :type parallel_args: dict
-
 
     :returns: Test results for all mappings
     :rtype: pd.DataFrame
