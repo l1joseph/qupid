@@ -41,7 +41,7 @@ def bulk_permanova(
     distance_matrix: DistanceMatrix,
     permutations: int = 999,
     n_jobs: int = 1,
-    parallel_args: dict = None,
+    parallel_args: dict | None = None,
 ) -> pd.DataFrame:
     """Evaluate PERMANOVA on multiple case-control mappings.
 
@@ -93,7 +93,7 @@ def bulk_univariate_test(
     values: pd.Series,
     test: str = "t",
     n_jobs: int = 1,
-    parallel_args: dict = None,
+    parallel_args: dict | None = None,
 ) -> pd.DataFrame:
     """Evaluate univariate test on multiple case-control mappings.
 

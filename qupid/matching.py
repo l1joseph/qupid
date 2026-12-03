@@ -11,7 +11,9 @@ from networkx.algorithms.bipartite import sets as bipartite_sets
 INFINITY = float("inf")
 
 
-def hopcroft_karp_matching(G: nx.Graph, seed: int, top_nodes: Iterable = None) -> dict:
+def hopcroft_karp_matching(
+    G: nx.Graph, seed: int, top_nodes: Iterable | None = None
+) -> dict:
     """Returns a maximum cardinality matching of the bipartite graph G.
 
     NOTE: This function is modified from the NetworkX implementation:
@@ -73,8 +75,8 @@ def hopcroft_karp_matching(G: nx.Graph, seed: int, top_nodes: Iterable = None) -
     control = sorted(control)
     casematches = {v: None for v in case}
     controlmatches = {v: None for v in control}
-    distances = {}
-    queue = collections.deque()
+    distances: dict[str | None, float] = {}
+    queue: collections.deque[str] = collections.deque()
 
     # Implementation note: this counter is incremented as pairs are matched but
     # it is currently not used elsewhere in the computation.

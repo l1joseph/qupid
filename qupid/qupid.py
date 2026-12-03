@@ -14,7 +14,7 @@ from ._descriptions import VALID_ON_FAILURE_OPTS
 def match_by_single(
     focus: pd.Series,
     background: pd.Series,
-    tolerance: float = None,
+    tolerance: float | None = None,
     on_failure: str = "raise",
 ) -> CaseMatchOneToMany:
     """Get matched samples for a single category.
@@ -88,7 +88,7 @@ def match_by_multiple(
     focus: pd.DataFrame,
     background: pd.DataFrame,
     categories: list[str],
-    tolerance_map: dict[str, float] = None,
+    tolerance_map: dict[str, float] | None = None,
     on_failure: str = "raise",
 ) -> CaseMatchOneToMany:
     """Get matched samples for multiple categories.
@@ -163,12 +163,12 @@ def shuffle(
     background: pd.DataFrame,
     categories: list[str],
     iterations: int = 10,
-    tolerance_map: dict[str, float] = None,
+    tolerance_map: dict[str, float] | None = None,
     on_failure: str = "raise",
     strict: bool = True,
-    seed: int = None,
+    seed: int | None = None,
     n_jobs: int = 1,
-    parallel_args: dict = None,
+    parallel_args: dict | None = None,
 ) -> pd.DataFrame:
     """Create multiple case-control matches on several matching criteria.
 
