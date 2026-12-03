@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from functools import total_ordering
+from functools import cached_property, total_ordering
 import json
 from typing import Callable, Iterator
 from warnings import warn
@@ -318,7 +318,7 @@ class CaseMatchOneToOne(_BaseCaseMatch):
             raise exc.NotOneToOneError(cm)
         return cls(cm)
 
-    @property
+    @cached_property
     def pairs(self) -> dict[str, str]:
         """Return the case-to-control mapping as a plain dict (1:1 guaranteed)."""
         return {

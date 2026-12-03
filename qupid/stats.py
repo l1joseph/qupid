@@ -328,6 +328,7 @@ def _single_univariate_test(
     """
     if paired:
         p = casematch.pairs
+        # dict preserves insertion order (CPython 3.7+); keys/values are pairwise-aligned
         case_vals = values.loc[list(p.keys())].values.ravel()
         ctrl_vals = values.loc[list(p.values())].values.ravel()
     else:

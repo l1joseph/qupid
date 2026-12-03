@@ -244,6 +244,8 @@ def balance(focus, background, matches, categories, output):
     all_balances = [
         compute_covariate_balance(focus_df, background_df, cm, cats) for cm in coll
     ]
+    if not all_balances:
+        raise click.UsageError("Match collection is empty; nothing to balance.")
     # smd_pre does not depend on the matching; average only smd_post
     res = (
         pd.concat(all_balances)
