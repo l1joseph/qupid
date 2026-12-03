@@ -1,4 +1,6 @@
-from pkg_resources import resource_filename
+from importlib.resources import files as _pkg_files
+
+resource_filename = lambda pkg, path: str(_pkg_files(pkg).joinpath(path))
 
 import pandas as pd
 
@@ -10,9 +12,7 @@ def test_shuffle():
     metadata = pd.read_table(metadata_fpath, sep="\t", index_col=0)
 
     # Designate focus and background samples
-    asd_str = (
-        "Diagnosed by a medical professional (doctor, physician assistant)"
-    )
+    asd_str = "Diagnosed by a medical professional (doctor, physician assistant)"
     no_asd_str = "I do not have this condition"
 
     background = metadata[metadata["asd"] == no_asd_str]
@@ -23,7 +23,7 @@ def test_shuffle():
         background=background,
         categories=["sex", "age_years"],
         tolerance_map={"age_years": 10},
-        iterations=100
+        iterations=100,
     )
     assert res.shape == (45, 100)
 

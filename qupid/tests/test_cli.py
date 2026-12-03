@@ -1,5 +1,7 @@
 import os
-from pkg_resources import resource_filename
+from importlib.resources import files as _pkg_files
+
+resource_filename = lambda pkg, path: str(_pkg_files(pkg).joinpath(path))
 
 from click.testing import CliRunner
 import pandas as pd
@@ -13,10 +15,7 @@ def test_cli():
     metadata_fpath = resource_filename("qupid", "tests/data/asd.tsv")
     metadata = pd.read_table(metadata_fpath, sep="\t", index_col=0)
 
-    asd_str = (
-        "Diagnosed by a medical professional (doctor, physician "
-        "assistant)"
-    )
+    asd_str = "Diagnosed by a medical professional (doctor, physician " "assistant)"
     no_asd_str = "I do not have this condition"
 
     background = metadata[metadata["asd"] == no_asd_str]
@@ -30,15 +29,25 @@ def test_cli():
         background.to_csv(bg_file, sep="\t", index=True)
         focus.to_csv(focus_file, sep="\t", index=True)
 
-        result = runner.invoke(qupid, [
-            "shuffle",
-            "-f", focus_file,
-            "-b", bg_file,
-            "-i", 15,
-            "-dc", "sex",
-            "-nc", "age_years", 10,
-            "-o", match_file
-        ])
+        result = runner.invoke(
+            qupid,
+            [
+                "shuffle",
+                "-f",
+                focus_file,
+                "-b",
+                bg_file,
+                "-i",
+                15,
+                "-dc",
+                "sex",
+                "-nc",
+                "age_years",
+                10,
+                "-o",
+                match_file,
+            ],
+        )
 
         assert result.exit_code == 0
         assert os.path.exists(match_file)
