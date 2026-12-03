@@ -399,9 +399,21 @@ class CaseMatchCollection:
         return cls(casematches)
 
     @classmethod
+    def from_long_format(cls, df: pd.DataFrame) -> CaseMatchCollection:
+        """Build from rows of (iteration, case, control); iteration may be the index."""
+        long = df.reset_index()
+        casematches = [
+            CaseMatchOneToOne(group.groupby("case")["control"].agg(set).to_dict())
+            for _, group in long.groupby("iteration")
+        ]
+        return cls(casematches)
+
+    @classmethod
     def load(cls, path) -> CaseMatchCollection:
-        """Load from TSV."""
+        """Load from TSV in wide (cases x iterations) or long (match-groups) format."""
         df = pd.read_table(path, sep="\t", index_col=0)
+        if {"case", "control"}.issubset(df.columns):
+            return cls.from_long_format(df)
         return cls.from_dataframe(df)
 
     def apply(self, func: Callable) -> Iterator:
