@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Callable
+from typing import Callable, NamedTuple
 from warnings import warn
 
 import numpy as np
@@ -13,18 +13,26 @@ from skbio.stats.distance import permanova as _skbio_permanova
 from qupid.casematch import CaseMatchCollection, CaseMatchOneToMany, CaseMatchOneToOne
 from qupid._exceptions import MissingSamplesInDistanceMatrixError
 
-_TEST_REGISTRY: dict[str, tuple[Callable, str, str, bool]] = {
-    "t": (ss.ttest_ind, "t-test", "t", False),
-    "ttest": (ss.ttest_ind, "t-test", "t", False),
-    "t-test": (ss.ttest_ind, "t-test", "t", False),
-    "mw": (ss.mannwhitneyu, "mann-whitney", "U", False),
-    "mannwhitney": (ss.mannwhitneyu, "mann-whitney", "U", False),
-    "mann-whitney": (ss.mannwhitneyu, "mann-whitney", "U", False),
-    "paired-t": (ss.ttest_rel, "paired-t", "t", True),
-    "ttest-rel": (ss.ttest_rel, "paired-t", "t", True),
-    "paired-ttest": (ss.ttest_rel, "paired-t", "t", True),
-    "wilcoxon": (ss.wilcoxon, "wilcoxon", "W", True),
-    "wilcoxon-sr": (ss.wilcoxon, "wilcoxon", "W", True),
+
+class _TestEntry(NamedTuple):
+    fn: Callable
+    method_name: str
+    stat_name: str
+    paired: bool
+
+
+_TEST_REGISTRY: dict[str, _TestEntry] = {
+    "t": _TestEntry(ss.ttest_ind, "t-test", "t", False),
+    "ttest": _TestEntry(ss.ttest_ind, "t-test", "t", False),
+    "t-test": _TestEntry(ss.ttest_ind, "t-test", "t", False),
+    "mw": _TestEntry(ss.mannwhitneyu, "mann-whitney", "U", False),
+    "mannwhitney": _TestEntry(ss.mannwhitneyu, "mann-whitney", "U", False),
+    "mann-whitney": _TestEntry(ss.mannwhitneyu, "mann-whitney", "U", False),
+    "paired-t": _TestEntry(ss.ttest_rel, "paired-t", "t", True),
+    "ttest-rel": _TestEntry(ss.ttest_rel, "paired-t", "t", True),
+    "paired-ttest": _TestEntry(ss.ttest_rel, "paired-t", "t", True),
+    "wilcoxon": _TestEntry(ss.wilcoxon, "wilcoxon", "W", True),
+    "wilcoxon-sr": _TestEntry(ss.wilcoxon, "wilcoxon", "W", True),
 }
 
 
@@ -140,18 +148,18 @@ def bulk_univariate_test(
     test_lower = test.lower()
     if test_lower not in _TEST_REGISTRY:
         raise ValueError(f"test must be one of {sorted(_TEST_REGISTRY)}, got {test!r}")
-    test_fn, method_str, stat_str, paired = _TEST_REGISTRY[test_lower]
+    entry = _TEST_REGISTRY[test_lower]
 
     if parallel_args is None:
         parallel_args = dict()
 
     results = Parallel(n_jobs=n_jobs, **parallel_args)(
-        delayed(_single_univariate_test)(cm, values, test_fn, paired)
+        delayed(_single_univariate_test)(cm, values, entry.fn, entry.paired)
         for cm in casematches
     )
     results = pd.DataFrame.from_records(results)
-    results["method_name"] = method_str
-    results["test_statistic_name"] = stat_str
+    results["method_name"] = entry.method_name
+    results["test_statistic_name"] = entry.stat_name
     results["sample_size"] = [len(cm.cases) * 2 for cm in casematches]
     results["number_of_groups"] = 2
     results = results.sort_values(by="test_statistic", ascending=False)
@@ -251,7 +259,6 @@ def _smd(g1: pd.Series, g2: pd.Series) -> float:
 
 
 def _bh_fdr(p_values: np.ndarray) -> np.ndarray:
-    """Benjamini-Hochberg FDR correction."""
     p = np.asarray(p_values, dtype=float)
     n = len(p)
     order = np.argsort(p, kind="stable")
@@ -320,13 +327,10 @@ def _single_univariate_test(
     :rtype: pd.Series
     """
     if paired:
-        case_ids: list[str] = []
-        ctrl_ids: list[str] = []
-        for case, ctrl_set in casematch.case_control_map.items():
-            case_ids.append(case)
-            ctrl_ids.append(next(iter(ctrl_set)))
-        case_vals = values.loc[case_ids].values.ravel()
-        ctrl_vals = values.loc[ctrl_ids].values.ravel()
+        p = casematch.pairs
+        # dict preserves insertion order (CPython 3.7+); keys/values are pairwise-aligned
+        case_vals = values.loc[list(p.keys())].values.ravel()
+        ctrl_vals = values.loc[list(p.values())].values.ravel()
     else:
         case_vals = values.loc[list(casematch.cases)].values.ravel()
         ctrl_vals = values.loc[list(casematch.controls)].values.ravel()

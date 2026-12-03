@@ -211,3 +211,34 @@ def test_balance():
         res = pd.read_table("balance.tsv", sep="\t")
         assert list(res.columns) == ["covariate", "smd_pre", "smd_post"]
         assert "age_years" in res["covariate"].values
+
+
+def test_balance_empty_collection():
+    runner = CliRunner()
+    focus, background = _load_split()
+
+    with runner.isolated_filesystem():
+        _write_split(focus, background)
+        # Write a valid-schema but zero-row match TSV (header only)
+        with open("empty_match.tsv", "w") as f:
+            f.write("case_id\n")
+
+        result = runner.invoke(
+            qupid,
+            [
+                "balance",
+                "-f",
+                "focus.tsv",
+                "-b",
+                "background.tsv",
+                "-m",
+                "empty_match.tsv",
+                "-c",
+                "age_years",
+                "-o",
+                "balance.tsv",
+            ],
+        )
+
+        assert result.exit_code != 0
+        assert "empty" in result.output.lower()
