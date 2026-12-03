@@ -115,10 +115,10 @@ def _infer_column_type(focus: pd.Series, background: pd.Series) -> str:
     """Determine data types."""
 
     def check_dtype(col: pd.Series) -> str:
-        if is_numeric_dtype(col):
-            return "continuous"
-        elif is_bool_dtype(col) or is_string_dtype(col) or col.dtype == object:
+        if is_bool_dtype(col) or is_string_dtype(col) or col.dtype == object:
             return "discrete"
+        elif is_numeric_dtype(col):
+            return "continuous"
         else:
             raise ValueError(
                 f"Column {col.name!r} has unsupported dtype {col.dtype!r}. "

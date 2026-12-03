@@ -55,3 +55,8 @@ def test_infer_mixed_object_is_discrete():
     mixed = pd.Series([1, "two", 3, "four"])
     result = util._infer_column_type(mixed, mixed)
     assert result == "discrete"
+
+
+def test_infer_bool_is_discrete():
+    s = pd.Series([True, False, True], dtype=bool)
+    assert util._infer_column_type(s, s) == "discrete"
