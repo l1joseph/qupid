@@ -13,7 +13,7 @@ from .decorators import check_input_types
 def filter_table(
     table: biom.Table,
     casematch: CaseMatchOneToOne,
-) -> (biom.Table, pd.Series):
+) -> tuple[biom.Table, pd.Series]:
     """Filter table according to matched case-controls.
 
     :param table: Counts of features by samples

@@ -9,7 +9,7 @@ description = "Case-control matching for microbiome data."
 readme = "README.md"
 license = {text = "BSD-3-Clause"}
 authors = [{name = "Gibraan Rahman", email = "grahman@eng.ucsd.edu"}]
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 classifiers = [
     "Development Status :: 4 - Beta",
     "License :: OSI Approved :: BSD License",

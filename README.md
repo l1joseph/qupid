@@ -18,7 +18,7 @@ pip install qupid
 
 ## Development
 
-Clone the repository and install in editable mode with dev dependencies (requires Python ≥ 3.9):
+Clone the repository and install in editable mode with dev dependencies (requires Python ≥ 3.10):
 
 ```bash
 git clone https://github.com/gibsramen/qupid.git
