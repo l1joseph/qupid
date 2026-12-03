@@ -24,14 +24,6 @@ class _BaseCaseMatch(ABC):
         case_control_map: dict[str, set],
         metadata: pd.Series | pd.DataFrame = None,
     ):
-        """Base class storing case-control data & metadata.
-
-        :param case_control_map: Dict of cases to sets of controls
-        :type case_control_map: dict(str -> set)
-
-        :param metadata: Metadata associated with cases & controls (optional)
-        :type metadata: pd.Series or pd.DataFrame
-        """
         if not self._validate_input(case_control_map):
             raise ValueError("Invalid input!")
         self.case_control_map = case_control_map
@@ -39,12 +31,10 @@ class _BaseCaseMatch(ABC):
 
     @property
     def cases(self) -> set[str]:
-        """Get names of cases."""
         return set(self.case_control_map.keys())
 
     @property
     def controls(self) -> set[str]:
-        """Get names of all controls."""
         ccm = self.case_control_map
         return set().union(*ccm.values())
 
@@ -61,11 +51,6 @@ class _BaseCaseMatch(ABC):
         return all(cases_valid) and all(ctrls_valid)
 
     def save(self, path: str) -> None:
-        """Saves case-control mapping to file as JSON.
-
-        :param path: Location to save
-        :type path: os.PathLike
-        """
         # Can't serialize sets so we convert to lists
         tmp_cc_map = {k: list(v) for k, v in self.case_control_map.items()}
         with open(path, "w") as f:
@@ -73,8 +58,7 @@ class _BaseCaseMatch(ABC):
 
     @classmethod
     @abstractmethod
-    def load(cls, path: str):
-        """Create CaseMatch object from JSON file."""
+    def load(cls, path: str): ...
 
     def __getitem__(self, case_name: str) -> set:
         return self.case_control_map[case_name]
@@ -112,36 +96,6 @@ class CaseMatchOneToMany(_BaseCaseMatch):
         n_jobs: int = 1,
         parallel_args: dict = None,
     ) -> "CaseMatchCollection":
-        """Create multiple matched pairs of cases to controls.
-
-        NOTE: Can probably improve algorithm with "best" match from tolerance
-              in the case of continuous. Later on could account for ordinal
-              relationships but that's likely a ways off.
-
-        :param iterations: Number of iterations to run, defaults to 10
-        :type iterations: int
-
-        :param strict: Whether to perform strict matching. If True, will throw
-            an error if a maximum matching is not found. Otherwise will raise a
-            warning. Defaults to True.
-        :type strict: bool
-
-        :param seed: Random seed to use for reproducibility. By default does
-            not provide a random seed.
-        :type seed: int
-
-        :param n_jobs: Number of jobs to run in parallel, defaults to 1
-            (single CPU)
-        :type n_jobs: int
-
-        :param parallel_args: Dictionary of arguments to be passed into
-            joblib.Parallel. See the documentation for this class at
-            https://joblib.readthedocs.io/en/latest/generated/joblib.Parallel.html
-        :type parallel_args: dict
-
-        :returns: Collection of unique CaseMatchOneToOne objects
-        :rtype: qupid.CaseMatchCollection
-        """
         if iterations < 1:
             raise ValueError(f"iterations must be >= 1, got {iterations}")
 
@@ -163,11 +117,6 @@ class CaseMatchOneToMany(_BaseCaseMatch):
         return CaseMatchCollection(cm_list)
 
     def _hk_round(self, G: nx.Graph, seed, strict: bool) -> dict[str, str]:
-        """Run one Hopcroft-Karp round and check coverage.
-
-        :returns: case → control mapping for matched cases only
-        :rtype: dict[str, str]
-        """
         M = hopcroft_karp_matching(G, top_nodes=self.cases, seed=seed)
         if len(M) == len(self.cases):
             return M
@@ -184,22 +133,6 @@ class CaseMatchOneToMany(_BaseCaseMatch):
     def _get_cm_one_to_one(
         self, G: nx.Graph, strict: bool, seed
     ) -> "CaseMatchOneToOne":
-        """Get a single matching from a graph as CaseMatchOneToOne.
-
-        :param G: Bipartite graph on which to perform matching
-        :type G: nx.Graph
-
-        :param strict: Whether to perform strict matching. If True, will throw
-            an error if a maximum matching is not found. Otherwise will raise a
-            warning.
-        :type strict: bool
-
-        :param seed: Random seed for reproducibility.
-        :type seed: int
-
-        :returns: Set of matches from cases to controls
-        :rtype: qupid.CaseMatchOneToOne
-        """
         M = self._hk_round(G, seed, strict)
         return CaseMatchOneToOne({k: {v} for k, v in M.items()}, self.metadata)
 
@@ -212,9 +145,7 @@ class CaseMatchOneToMany(_BaseCaseMatch):
         n_jobs: int = 1,
         parallel_args: dict = None,
     ) -> list["CaseMatchOneToMany"]:
-        """Create multiple k:1 matched groups (one case → N distinct controls).
-
-        Each returned :class:`CaseMatchOneToMany` assigns exactly *n_controls*
+        """Each returned :class:`CaseMatchOneToMany` assigns exactly *n_controls*
         distinct controls to every case within a single iteration.  Controls
         are never double-assigned within the same iteration — each
         Hopcroft-Karp round removes chosen controls from the candidate pool
@@ -223,31 +154,6 @@ class CaseMatchOneToMany(_BaseCaseMatch):
         When ``strict=False`` and the pool is exhausted mid-way, a
         ``UserWarning`` is emitted and affected cases receive fewer than
         *n_controls* controls in that iteration (variable-size control sets).
-
-        :param n_controls: Number of distinct controls to assign per case
-        :type n_controls: int
-
-        :param iterations: Number of independent matchings to generate,
-            defaults to 10
-        :type iterations: int
-
-        :param strict: If True, raise when any case cannot receive
-            *n_controls* controls.  If False, emit a warning and return the
-            partial matching.  Defaults to True.
-        :type strict: bool
-
-        :param seed: Random seed for reproducibility, defaults to None
-        :type seed: int
-
-        :param n_jobs: Number of parallel jobs, defaults to 1 (single CPU)
-        :type n_jobs: int
-
-        :param parallel_args: Extra kwargs forwarded to
-            :class:`joblib.Parallel`, defaults to ``{}``
-        :type parallel_args: dict
-
-        :returns: List of unique k:1 matchings (deduplicated across iterations)
-        :rtype: list[CaseMatchOneToMany]
         """
         if n_controls < 1:
             raise ValueError(f"n_controls must be >= 1, got {n_controls}")
@@ -277,11 +183,6 @@ class CaseMatchOneToMany(_BaseCaseMatch):
     def _get_cm_one_to_n(
         self, n_controls: int, strict: bool, seed
     ) -> "CaseMatchOneToMany":
-        """Build one k:1 matching by running Hopcroft-Karp ``n_controls`` times.
-
-        Each round removes its assigned controls from the working graph so the
-        next round cannot reuse them.
-        """
         G = nx.Graph(self.case_control_map)
         merged: dict[str, set] = {case: set() for case in self.cases}
         for round_seed in seed.spawn(n_controls):
@@ -299,14 +200,6 @@ class CaseMatchOneToOne(_BaseCaseMatch):
         case_control_map: dict[str, set],
         metadata: pd.Series | pd.DataFrame = None,
     ):
-        """Case match object for mapping one case to one control.
-
-        :param case_control_map: Dict of cases to sets of controls
-        :type case_control_map: dict(str -> set)
-
-        :param metadata: Metadata associated with cases & controls (optional)
-        :type metadata: pd.Series or pd.DataFrame
-        """
         if not util._check_one_to_one(case_control_map):
             raise exc.NotOneToOneError(case_control_map)
         super().__init__(case_control_map, metadata)
@@ -328,7 +221,6 @@ class CaseMatchOneToOne(_BaseCaseMatch):
         return pd.Series(controls, index=cases)
 
     def _pairs(self) -> list[tuple[str, str]]:
-        """Return sorted (case, control) pairs for ordering."""
         return sorted(
             (case, next(iter(ctrls))) for case, ctrls in self.case_control_map.items()
         )
@@ -348,11 +240,6 @@ class CaseMatchOneToOne(_BaseCaseMatch):
 
 class CaseMatchCollection:
     def __init__(self, case_matches: list[CaseMatchOneToOne]):
-        """Container for multiple matching sets.
-
-        :param case_matches: List of match sets
-        :type case_matches: list[CaseMatchOneToOne]
-        """
 
         def is_valid_cm(x):
             return isinstance(x, CaseMatchOneToOne)
@@ -362,9 +249,7 @@ class CaseMatchCollection:
         self.case_matches = case_matches
 
     def to_dataframe(self) -> pd.DataFrame:
-        """Convert to DataFrame.
-
-        When all matchings share the same set of cases (i.e.,
+        """When all matchings share the same set of cases (i.e.,
         ``create_matched_pairs`` was run with ``strict=True``), every cell is
         populated and the result is a complete (cases × iterations) DataFrame.
 
@@ -372,10 +257,6 @@ class CaseMatchCollection:
         than others. ``pd.concat`` unions the indices and fills the gaps with
         ``NaN``, and a ``UserWarning`` naming the affected cases is emitted.
         Use ``strict=True`` (the default) to guarantee NaN-free output.
-
-        :returns: DataFrame where index is cases and each column represents a
-            discrete CaseMatchOneToOne instance
-        :rtype: pd.DataFrame
         """
         match_series = [x.to_series() for x in self.case_matches]
         df = pd.concat(match_series, axis=1)
@@ -417,15 +298,9 @@ class CaseMatchCollection:
         return cls.from_dataframe(df)
 
     def apply(self, func: Callable) -> Iterator:
-        """Apply a function to each CaseMatchOneToOne in a collection.
-
-        :param func: Function to call on each CaseMatchOneToOne
-        :type func: Callable
-        """
         return (func(cm) for cm in self.case_matches)
 
     def save(self, path) -> None:
-        """Save as TSV."""
         df = self.to_dataframe()
         df.to_csv(path, sep="\t", index=True)
 
