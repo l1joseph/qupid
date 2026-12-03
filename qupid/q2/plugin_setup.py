@@ -30,7 +30,7 @@ from ._pipelines import shuffle
 plugin = Plugin(
     name="qupid",
     version=__version__,
-    website="https://github.com/gibsramen/qupid",
+    website="https://github.com/l1joseph/qupid",
     short_description="Plugin for case-control matching",
     description=(
         "Match cases to controls based on metadata criteria for " "microbiome data."

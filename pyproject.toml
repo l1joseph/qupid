@@ -38,7 +38,7 @@ dependencies = [
 dev = ["pytest", "pytest-cov", "ruff", "mypy"]
 
 [project.urls]
-Homepage = "https://github.com/gibsramen/qupid"
+Homepage = "https://github.com/l1joseph/qupid"
 
 [project.scripts]
 qupid = "qupid.cli.cli:qupid"

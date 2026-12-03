@@ -1,5 +1,5 @@
-[![Main CI](https://github.com/gibsramen/qupid/actions/workflows/main.yml/badge.svg)](https://github.com/gibsramen/qupid/actions)
-[![QIIME 2 CI](https://github.com/gibsramen/qupid/actions/workflows/q2.yml/badge.svg)](https://github.com/gibsramen/qupid/actions/workflows/q2.yml)
+[![Main CI](https://github.com/l1joseph/qupid/actions/workflows/main.yml/badge.svg)](https://github.com/l1joseph/qupid/actions)
+[![QIIME 2 CI](https://github.com/l1joseph/qupid/actions/workflows/q2.yml/badge.svg)](https://github.com/l1joseph/qupid/actions/workflows/q2.yml)
 [![PyPI](https://img.shields.io/pypi/v/qupid.svg)](https://pypi.org/project/qupid)
 
 # Qupid
@@ -21,7 +21,7 @@ pip install qupid
 Clone the repository and install in editable mode with dev dependencies (requires Python ≥ 3.10):
 
 ```bash
-git clone https://github.com/gibsramen/qupid.git
+git clone https://github.com/l1joseph/qupid.git
 cd qupid
 pip install -e .[dev]
 ```
@@ -257,7 +257,7 @@ import seaborn as sns
 sns.histplot(test_results["p-value"])
 ```
 
-![p-value Histogram](https://raw.githubusercontent.com/gibsramen/qupid/main/imgs/asd_match_pvals.png)
+![p-value Histogram](https://raw.githubusercontent.com/l1joseph/qupid/main/imgs/asd_match_pvals.png)
 
 We see that most of the p-values are near zero which makes sense because we simulated our data with a difference between ASD and non-ASD samples.
 
