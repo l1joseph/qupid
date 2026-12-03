@@ -46,6 +46,10 @@ jobs:
         shell: bash -l {0}
         run: make standalone_stylecheck
 
+      - name: Type check
+        shell: bash -l {0}
+        run: make typecheck
+
       - name: Run tests
         shell: bash -l {0}
         run: make standalone_test

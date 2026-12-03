@@ -25,7 +25,7 @@ jobs:
           fetch-depth: 0
 
       - name: Download Q2 file
-        run: wget -q https://raw.githubusercontent.com/qiime2/distributions/refs/heads/dev/2026.10/qiime2/released/rachis-qiime2-linux-64-conda.yml
+        run: wget -q https://raw.githubusercontent.com/qiime2/distributions/1d22c63635413d06917d56408e58ce0f71338904/2026.10/qiime2/released/rachis-qiime2-linux-64-conda.yml
 
       - uses: conda-incubator/setup-miniconda@v3
         with:

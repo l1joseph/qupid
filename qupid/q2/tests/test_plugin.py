@@ -1,10 +1,5 @@
 from importlib.resources import files as _pkg_files
 
-
-def resource_filename(pkg, path):
-    return str(_pkg_files(pkg).joinpath(path))
-
-
 import numpy as np
 import pandas as pd
 import pytest
@@ -13,6 +8,11 @@ from qiime2.plugins import qupid
 from skbio import DistanceMatrix
 
 from qupid.q2._methods import match_one_to_many as raw_match_one_to_many
+
+
+def resource_filename(pkg, path):
+    return str(_pkg_files(pkg).joinpath(path))
+
 
 CASE_ID = "Diagnosed by a medical professional (doctor, physician assistant)"
 

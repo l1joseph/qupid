@@ -11,6 +11,7 @@ standalone_stylecheck:
 
 q2_stylecheck:
 	ruff check qupid/q2/*.py
+	ruff check qupid/q2/tests/*.py
 
 typecheck:
 	mypy qupid/
