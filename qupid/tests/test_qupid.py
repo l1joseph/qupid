@@ -1,10 +1,12 @@
 from importlib.resources import files as _pkg_files
 
-resource_filename = lambda pkg, path: str(_pkg_files(pkg).joinpath(path))
-
 import pandas as pd
 
 from qupid import shuffle
+
+
+def resource_filename(pkg, path):
+    return str(_pkg_files(pkg).joinpath(path))
 
 
 def test_shuffle():
@@ -12,7 +14,7 @@ def test_shuffle():
     metadata = pd.read_table(metadata_fpath, sep="\t", index_col=0)
 
     # Designate focus and background samples
-    asd_str = "Diagnosed by a medical professional (doctor, physician assistant)"
+    asd_str = "Diagnosed by a medical professional (doctor, physician assistant)"  # noqa: E501
     no_asd_str = "I do not have this condition"
 
     background = metadata[metadata["asd"] == no_asd_str]
