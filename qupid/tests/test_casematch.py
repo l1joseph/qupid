@@ -465,6 +465,39 @@ class TestCaseMatchCollection:
         df3 = mm.CaseMatchCollection.load(fpath_2).to_dataframe()
         pd.testing.assert_frame_equal(df, df3)
 
+    def test_load_long_format(self, tmp_path):
+        cases = [f"S{x}A" for x in range(5)]
+        controls = {f"S{x}B" for x in range(10)}
+        cm = mm.CaseMatchOneToMany({case: controls for case in cases})
+        coll = cm.create_matched_pairs(iterations=20, seed=42)
+
+        rows = [
+            {"iteration": i, "case": case, "control": ctrl}
+            for i, match in enumerate(coll)
+            for case, ctrls in match.case_control_map.items()
+            for ctrl in ctrls
+        ]
+        fpath = f"{tmp_path}/long.tsv"
+        pd.DataFrame(rows).to_csv(fpath, sep="\t", index=False)
+
+        loaded = mm.CaseMatchCollection.load(fpath)
+        assert [m.case_control_map for m in loaded] == [
+            m.case_control_map for m in coll
+        ]
+
+    def test_load_long_format_multiple_controls_raises(self, tmp_path):
+        df = pd.DataFrame(
+            {
+                "iteration": [0, 0, 0],
+                "case": ["S0A", "S0A", "S1A"],
+                "control": ["S0B", "S1B", "S2B"],
+            }
+        )
+        fpath = f"{tmp_path}/long.tsv"
+        df.to_csv(fpath, sep="\t", index=False)
+        with pytest.raises(mexc.NotOneToOneError):
+            mm.CaseMatchCollection.load(fpath)
+
     def test_apply(self):
         json_in = os.path.join(os.path.dirname(__file__), "data/test.json")
         match = mm.CaseMatchOneToMany.load(json_in)
