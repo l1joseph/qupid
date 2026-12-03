@@ -35,34 +35,6 @@ def bulk_permanova(
     parallel_args: dict = None,
     correct: bool = False,
 ) -> pd.DataFrame:
-    """Evaluate PERMANOVA on multiple case-control mappings.
-
-    :param casematches: Mappings of cases to controls
-    :type casematches: qupid.CaseMatchCollection
-
-    :param distance_matrix: Distance matrix of cases and controls
-    :type distance_matrix: skbio.DistanceMatrix
-
-    :param permutations: Number of PERMANOVA permutations, defaults to 999
-    :type permutations: int
-
-    :param n_jobs: Number of jobs to run in parallel, defaults to 1
-        (single CPU).  Pass ``-1`` to use all available cores.
-    :type n_jobs: int
-
-    :param parallel_args: Dictionary of arguments to be passed into
-        joblib.Parallel. See the documentation for this class at
-        https://joblib.readthedocs.io/en/latest/generated/joblib.Parallel.html
-    :type parallel_args: dict
-
-    :param correct: If True, append a ``q_value`` column with
-        Benjamini-Hochberg FDR-corrected p-values across iterations,
-        defaults to False
-    :type correct: bool
-
-    :returns: PERMANOVA results for all mappings
-    :rtype: pd.DataFrame
-    """
     if parallel_args is None:
         parallel_args = dict()
 
@@ -96,45 +68,10 @@ def bulk_univariate_test(
     parallel_args: dict = None,
     correct: bool = False,
 ) -> pd.DataFrame:
-    """Evaluate univariate test on multiple case-control mappings.
-
-    Supports both independent and paired tests. Paired tests (``paired-t``,
+    """Supports both independent and paired tests. Paired tests (``paired-t``,
     ``wilcoxon``) align each case value with its matched control value by
     the pairing recorded in :class:`CaseMatchOneToOne`, which is more
     powerful than treating them as independent groups.
-
-    :param casematches: Mappings of cases to controls
-    :type casematches: qupid.CaseMatchCollection
-
-    :param values: Numeric values to be used for statistical test
-    :type values: pd.Series
-
-    :param test: Statistical test to use:
-
-        * ``'t'`` / ``'t-test'`` / ``'ttest'`` — independent t-test
-        * ``'mw'`` / ``'mann-whitney'`` — Mann-Whitney U
-        * ``'paired-t'`` / ``'ttest-rel'`` — paired t-test (uses matched pairing)
-        * ``'wilcoxon'`` / ``'wilcoxon-sr'`` — Wilcoxon signed-rank (uses matched pairing)
-
-        Defaults to ``'t'``.
-    :type test: str
-
-    :param n_jobs: Number of jobs to run in parallel, defaults to 1
-        (single CPU)
-    :type n_jobs: int
-
-    :param parallel_args: Dictionary of arguments to be passed into
-        joblib.Parallel. See the documentation for this class at
-        https://joblib.readthedocs.io/en/latest/generated/joblib.Parallel.html
-    :type parallel_args: dict
-
-    :param correct: If True, append a ``q_value`` column with
-        Benjamini-Hochberg FDR-corrected p-values across iterations,
-        defaults to False
-    :type correct: bool
-
-    :returns: Test results for all mappings
-    :rtype: pd.DataFrame
     """
     test_lower = test.lower()
     if test_lower not in _TEST_REGISTRY:
@@ -174,31 +111,13 @@ def compute_covariate_balance(
     casematch: CaseMatchOneToMany | CaseMatchOneToOne,
     categories: list[str],
 ) -> pd.DataFrame:
-    """Compute standardized mean difference (SMD) per covariate before and
-    after matching.
-
-    Pre-matching SMD compares all cases against all background controls.
+    """Pre-matching SMD compares all cases against all background controls.
     Post-matching SMD compares the matched subset of cases against their
     matched controls.  Values near zero indicate good balance; the
     conventional threshold for "well-balanced" is |SMD| < 0.1.
 
     Numeric and boolean columns use Cohen's d (pooled-SD denominator).
     Non-numeric columns are skipped with a warning.
-
-    :param focus: Metadata for all case samples (rows = samples)
-    :type focus: pd.DataFrame
-
-    :param background: Metadata for all control samples (rows = samples)
-    :type background: pd.DataFrame
-
-    :param casematch: Matching result (cases and their matched controls)
-    :type casematch: CaseMatchOneToMany or CaseMatchOneToOne
-
-    :param categories: Column names to include in the balance report
-    :type categories: list[str]
-
-    :returns: DataFrame with columns ``covariate``, ``smd_pre``, ``smd_post``
-    :rtype: pd.DataFrame
     """
     matched_cases = focus.loc[list(casematch.cases)]
     matched_controls = background.loc[list(casematch.controls)]
@@ -227,7 +146,6 @@ def compute_covariate_balance(
 
 
 def _is_numeric_or_bool(series: pd.Series) -> bool:
-    """Return True if the series dtype is numeric or boolean."""
     return pd.api.types.is_numeric_dtype(series) or pd.api.types.is_bool_dtype(series)
 
 
@@ -264,17 +182,6 @@ def _bh_fdr(p_values: np.ndarray) -> np.ndarray:
 def _single_permanova(
     casematch: CaseMatchOneToOne, distance_matrix: DistanceMatrix, permutations: int
 ) -> pd.Series:
-    """Evaluate PERMANOVA on single case-control mapping.
-
-    :param casematch: Mapping of cases to controls
-    :type casematch: qupid.CaseMatchOneToOne
-
-    :param distance_matrix: Distance matrix of cases and controls
-    :type distance_matrix: skbio.DistanceMatrix
-
-    :returns: PERMANOVA results
-    :rtype: pd.Series
-    """
     cases = list(casematch.cases)
     controls = list(casematch.controls)
     sample_ids = cases + controls
@@ -294,23 +201,6 @@ def _single_univariate_test(
     test_fn: Callable,
     paired: bool = False,
 ) -> pd.Series:
-    """Evaluate univariate test on single case-control mapping.
-
-    :param casematch: Mapping of cases to controls
-    :type casematch: qupid.CaseMatchOneToOne
-
-    :param values: Numeric values to be used for statistical test
-    :type values: pd.Series
-
-    :param test_fn: Function to use for statistical test
-    :type test_fn: Callable
-
-    :param paired: If True, align values by matched pairing order
-    :type paired: bool
-
-    :returns: Test results
-    :rtype: pd.Series
-    """
     if paired:
         case_ids: list[str] = []
         ctrl_ids: list[str] = []
