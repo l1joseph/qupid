@@ -1,5 +1,7 @@
 import os
-from pkg_resources import resource_filename
+from importlib.resources import files as _pkg_files
+
+resource_filename = lambda pkg, path: str(_pkg_files(pkg).joinpath(path))
 
 from click.testing import CliRunner
 import numpy as np

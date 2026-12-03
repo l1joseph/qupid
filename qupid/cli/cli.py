@@ -46,6 +46,8 @@ _SHUFFLE_OPTIONS = [
 
 
 def _add_options(options):
+    """Decorator factory to attach a list of click options to a command."""
+
     def decorator(f):
         for opt in reversed(options):
             f = opt(f)

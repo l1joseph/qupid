@@ -350,6 +350,7 @@ class TestCaseMatch:
         all_matched_pairs = match.create_matched_pairs(iterations=1000)
         assert isinstance(all_matched_pairs, mm.CaseMatchCollection)
 
+        # Should be 36 matches
         match_df = all_matched_pairs.to_dataframe()
         assert match_df.shape == (len(match.cases), 36)
 
@@ -386,6 +387,7 @@ class TestCaseMatch:
         assert match.case_control_map == exp_match
 
     # https://stackoverflow.com/a/21857841
+    # Run test multiple times
     @pytest.mark.parametrize("execution_number", range(10))
     def test_reproducibility(self, execution_number):
         json_in = os.path.join(os.path.dirname(__file__), "data/test.json")
@@ -513,6 +515,7 @@ class TestCaseMatchCollection:
 
         all_vals = pd.concat([case_vals, ctrl_vals])
 
+        # Same ctrl set can be used in different arrangement of controls
         uniq_mean_sets = set()
         for cm in collection:
             this_set = frozenset(cm.controls)
@@ -650,6 +653,8 @@ class TestCodeReviewFindings:
 
 
 class TestCreateMatchedGroups:
+    """D3 — fixed k:1 (1:N) matching via create_matched_groups."""
+
     def _fully_connected(self, n_cases: int, n_ctrls: int) -> mm.CaseMatchOneToMany:
         cases = [f"C{i}" for i in range(n_cases)]
         ctrls = {f"T{j}" for j in range(n_ctrls)}
