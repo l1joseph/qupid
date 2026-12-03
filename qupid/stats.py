@@ -231,6 +231,14 @@ def _is_numeric_or_bool(series: pd.Series) -> bool:
 
 def _smd(g1: pd.Series, g2: pd.Series) -> float:
     """Cohen's d with pooled-SD denominator."""
+    if len(g1) < 2 or len(g2) < 2:
+        warn(
+            "SMD requires at least 2 samples per group; "
+            f"got {len(g1)} and {len(g2)}. Returning NaN.",
+            UserWarning,
+            stacklevel=3,
+        )
+        return float("nan")
     mean1, mean2 = g1.mean(), g2.mean()
     var1, var2 = g1.var(ddof=1), g2.var(ddof=1)
     pooled_sd = np.sqrt((var1 + var2) / 2.0)

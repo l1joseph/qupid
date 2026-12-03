@@ -147,6 +147,15 @@ def test_smd_skips_nonnumeric():
     assert len(result) == 0
 
 
+def test_smd_single_pair_warns_and_returns_nan():
+    focus = pd.DataFrame({"age": [10.0, 20.0]}, index=["c0", "c1"])
+    background = pd.DataFrame({"age": [10.0, 30.0]}, index=["b0", "b1"])
+    casematch = mm.CaseMatchOneToOne({"c0": {"b0"}})
+    with pytest.warns(UserWarning, match="at least 2 samples per group"):
+        result = stats.compute_covariate_balance(focus, background, casematch, ["age"])
+    assert np.isnan(result.loc[0, "smd_post"])
+
+
 def test_smd_post_better_than_pre():
     focus = pd.DataFrame({"age": [10.0, 10.0, 10.0]}, index=["c0", "c1", "c2"])
     background = pd.DataFrame(
